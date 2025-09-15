@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: snake-backend
+  namespace: snakeapp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: snake-backend
+  template:
+    metadata:
+      labels:
+        app: snake-backend
+    spec:
+      containers:
+        - name: snake-backend
+          image: anish786/snake-backend:latest   # build & push to DockerHub
+          imagePullPolicy: Always
+          env:
+            - name: DB_HOST
+              value: "mysql"
+            - name: DB_PORT
+              value: "3306"
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: mysql-secret
+                  key: mysql-user
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mysql-secret
+                  key: mysql-password
+            - name: DB_NAME
+              valueFrom:
+                secretKeyRef:
+                  name: mysql-secret
+                  key: mysql-database
+            - name: PORT
+              value: "5000"
+          ports:
+            - containerPort: 5000
